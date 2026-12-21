@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf3">
+  <link rel="icon" type="image/jpeg" href="IMG-20261011-WA0011.jpg">
+  <title>Jay Balaji Price List</title>
+  <script src="logo-data.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1e293b;
+      background: #f3f6fb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 100% 0, rgb(232 145 50 / 10%), transparent 26rem),
+        #f3f6fb;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .app {
+      width: min(1380px, 100%);
+      margin: 0 auto;
+      padding: 28px 28px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #17365d;
+      font-size: clamp(21px, 2vw, 28px);
+      letter-spacing: -0.7px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+      align-items: start;
+      gap: 24px;
+    }
+
+    .editor, .preview-panel {
+      border: 1px solid #e3e8ef;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 12px 36px rgb(40 56 82 / 7%);
+    }
+
+    .editor {
+      padding: 20px;
+      max-height: calc(100vh - 118px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .editor h2 {
+      margin: 0 0 18px;
+      color: #17365d;
+      font-size: 17px;
+    }
+
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+
+    .field label, .items-heading {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: #26352b;
+      outline: none;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    input:focus, textarea:focus {
+      border-color: #e89132;
+      box-shadow: 0 0 0 3px rgb(232 145 50 / 12%);
+    }
+
+    .items-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .item-list { display: grid; gap: 9px; }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 8px;
+      border: 1px solid #edf0f5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .price-row input { min-width: 0; text-align: center; font-weight: 650; }
+
+    .product-name {
+      color: #30415e;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .download-button {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 9px;
+      background: #e89132;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .download-button:hover { background: #c76e19; }
+    .download-button:active { transform: translateY(1px); }
+    .download-button:disabled { cursor: wait; opacity: .7; }
+
+    .status {
+      min-height: 18px;
+      margin: 9px 0 0;
+      color: #526357;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .preview-panel {
+      padding: 18px;
+      background: #eef2f7;
+    }
+
+    .preview-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .poster {
+      display: block;
+      width: min(100%, 520px);
+      height: auto;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #fffaf3;
+      box-shadow: 0 16px 38px rgb(23 54 93 / 18%);
+    }
+
+    @media (max-width: 780px) {
+      .app { padding: 22px 14px; }
+      .workspace { grid-template-columns: 1fr; gap: 18px; }
+      .poster { width: min(100%, 440px); }
+      .topbar { align-items: flex-start; }
+    }
+
+    @media (max-width: 420px) {
+      .editor, .preview-panel { padding: 16px; }
+      .topbar { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1>Jay Balaji Price List</h1>
+    </header>
+
+    <div class="workspace">
+      <section class="editor" aria-labelledby="editor-title">
+        <h2 id="editor-title">Edit date and prices</h2>
+        <div class="field">
+          <label for="list-date">Date</label>
+          <input id="list-date" type="text" value="30-11-2026" placeholder="DD-MM-YYYY">
+        </div>
+
+        <div class="items-heading">
+          <span>Product prices</span>
+          <span>Price</span>
+        </div>
+        <div id="item-list" class="item-list"></div>
+        <button id="download" class="download-button" type="button">Download High-Res JPG</button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="preview-panel" aria-label="Live poster preview">
+        <div class="preview-heading">
+          <span>LIVE PREVIEW</span>
+          <span>Jay Balaji · High-resolution portrait</span>
+        </div>
+        <svg id="poster" class="poster" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1152" role="img" aria-label="Jay Balaji Enterprise Gujarati price list poster"></svg>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const initialItems = [
+      { name: "ખાખી કાટુઁન (પુઠા)", price: "21" },
+      { name: "ડુપ્લેક્ષ કાટુઁન (પુઠા)", price: "20" },
+      { name: "ખાખી બામ્બુ", price: "19" },
+      { name: "છાપા લૂઝ", price: "22" },
+      { name: "કલર / કાગળ", price: "11" },
+      { name: "મિક્સ ચોપડી", price: "23" },
+      { name: "વાઈટ રેકર્ડ", price: "24" },
+      { name: "નોટબૂક", price: "25" },
+      { name: "કેટલોક", price: "13" },
+      { name: "બીસ્લેરી (બોટલ)", price: "49" },
+      { name: "ગ્રીન પટી", price: "33" },
+      { name: "ગ્રીન પટી (બકલ વગર)", price: "36" },
+      { name: "વાઈટ પટી", price: "21.50" },
+      { name: "મિક્સ રફિયો", price: "12" }
+    ];
+
+    const itemList = document.querySelector("#item-list");
+    const poster = document.querySelector("#poster");
+    const status = document.querySelector("#status");
+    const downloadButton = document.querySelector("#download");
+    const dateInput = document.querySelector("#list-date");
+
+    function escapeXml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&apos;");
+    }
+
+    function createPriceRow(product) {
+      const row = document.createElement("div");
+      row.className = "price-row";
+      const name = document.createElement("span");
+      name.className = "product-name";
+      name.textContent = product.name;
+      const price = document.createElement("input");
+      price.type = "text";
+      price.inputMode = "decimal";
+      price.value = product.price;
+      price.setAttribute("aria-label", `Price for ${product.name}`);
+      row.append(name, price);
+      row.addEventListener("input", updatePoster);
+      itemList.append(row);
+    }
+
+    function textElement(text, x, y, size, weight = 600, color = "#172019", anchor = "middle") {
+      return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="'Nirmala UI','Shruti',sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}">${escapeXml(text)}</text>`;
+    }
+
+    function decoration() {
+      return `
+        <g fill="none" stroke="#e89132" opacity=".85">
+          <path d="M-24 165C83 139 143 81 165 -18" stroke-width="3"/>
+          <path d="M-14 177C91 148 151 92 175 -10" stroke-width="1.5"/>
+          <path d="M-20 773C76 799 137 862 155 1040" stroke-width="3"/>
+          <path d="M-7 761C88 788 129 846 144 1030" stroke-width="1.5"/>
+          <path d="M792 900C690 925 634 977 608 1042" stroke-width="3"/>
+          <path d="M783 885C685 912 645 966 620 1031" stroke-width="1.5"/>
+          <path d="M580 197C621 160 659 106 676 35" stroke-width="1.5"/>
+          <path d="M594 198C650 169 695 122 718 66" stroke-width="1.5"/>
+        </g>
+        <g fill="none" stroke="#e7a044" stroke-width="2" opacity=".82">
+          <circle cx="36" cy="150" r="8"/><circle cx="78" cy="127" r="8"/><circle cx="119" cy="88" r="7"/>
+          <circle cx="47" cy="785" r="8"/><circle cx="91" cy="811" r="8"/>
+          <circle cx="669" cy="953" r="8"/><circle cx="711" cy="918" r="8"/>
+        </g>
+        <g fill="#c96e1d" opacity=".9">
+          <ellipse cx="631" cy="89" rx="17" ry="61" transform="rotate(-24 631 89)"/>
+          <ellipse cx="662" cy="126" rx="15" ry="53" transform="rotate(42 662 126)"/>
+          <ellipse cx="604" cy="151" rx="13" ry="48" transform="rotate(-55 604 151)"/>
+          <ellipse cx="115" cy="865" rx="17" ry="60" transform="rotate(-48 115 865)"/>
+          <ellipse cx="151" cy="910" rx="15" ry="55" transform="rotate(28 151 910)"/>
+          <ellipse cx="78" cy="922" rx="13" ry="48" transform="rotate(-64 78 922)"/>
+        </g>
+        <g fill="#ef983b" opacity=".86">
+          <circle cx="579" cy="131" r="3"/><circle cx="574" cy="151" r="3"/><circle cx="690" cy="158" r="3"/>
+          <circle cx="96" cy="839" r="3"/><circle cx="76" cy="874" r="3"/><circle cx="181" cy="934" r="3"/>
+        </g>`;
+    }
+
+    function updatePoster() {
+      const date = dateInput.value.trim();
+      const prices = [...itemList.querySelectorAll("input")];
+      const items = initialItems.map((product, index) => ({
+        name: product.name,
+        price: prices[index].value.trim()
+      }));
+      let markup = `
+        <defs>
+          <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fffefa"/>
+            <stop offset=".55" stop-color="#fff7eb"/>
+            <stop offset="1" stop-color="#fffdf8"/>
+          </linearGradient>
+          <radialGradient id="wash">
+            <stop stop-color="#f0b66f" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#f0b66f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="768" height="1152" fill="url(#paper)"/>
+        <ellipse cx="137" cy="361" rx="234" ry="290" fill="url(#wash)"/>
+        <ellipse cx="659" cy="630" rx="207" ry="286" fill="url(#wash)" opacity=".55"/>
+        ${decoration()}
+      `;
+
+      markup += `<rect x="60" y="42" width="648" height="76" rx="38" fill="#18365a" stroke="#d7a64b" stroke-width="5"/>`;
+      markup += `<rect x="67" y="49" width="634" height="62" rx="31" fill="none" stroke="#f6e5bb" stroke-width="1.5"/>`;
+      const logoUri = window.JAYBALAJI_LOGO_DATA_URI;
+      if (logoUri) {
+        markup += `<image href="${logoUri}" x="82" y="49" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`;
+      }
+      markup += textElement("જય બાલાજી એન્ટરપ્રાઇઝ", 447, 92, 35, 700, "#fff4d8");
+      markup += `<rect x="128" y="130" width="512" height="42" rx="21" fill="#f3e5c7" stroke="#bd8730" stroke-width="2"/>`;
+      markup += textElement(`ભાવપત્રક તા: ${date}`, 384, 158, 21, 700, "#18365a");
+      markup += `<rect x="74" y="178" width="620" height="44" rx="22" fill="#fffdf8" stroke="#bd8730" stroke-width="2"/>`;
+      markup += textElement("સચિનભાઈ: 9924332704", 229, 207, 19, 700, "#18365a");
+      markup += `<path d="M384 184V216" stroke="#d8c49c" stroke-width="1.5"/>`;
+      markup += textElement("ધવલભાઈ: 6352424320", 539, 207, 19, 700, "#18365a");
+      markup += `<rect x="74" y="227" width="620" height="66" rx="8" fill="#fffdf8" stroke="#bd8730" stroke-width="1.5"/>`;
+      markup += textElement("સરનામું: શિવ પાર્ક સોસાયટીની બાજુમાં,", 384, 247, 18, 700, "#18365a");
+      markup += textElement("સ્વેલોકો સિરામિક સામે, પીપળી ગામ,", 384, 267, 18, 700, "#18365a");
+      markup += textElement("મોરબી.", 384, 287, 18, 700, "#18365a");
+
+      const tableTop = 300;
+      const headerHeight = 40;
+      const rowHeight = 42;
+      const groupGap = 20;
+      const groupStarts = new Set([3, 9]);
+      const tableWidth = 620;
+      const tableLeft = 74;
+      const priceColumnLeft = 500;
+      const tableBottom = tableTop + headerHeight + rowHeight * items.length + groupGap * groupStarts.size;
+      markup += `<rect x="${tableLeft}" y="${tableTop}" width="${tableWidth}" height="${tableBottom - tableTop}" fill="#ffffff" stroke="#e89132" stroke-width="1.5"/>`;
+      markup += `<rect x="${tableLeft}" y="${tableTop}" width="${tableWidth}" height="${headerHeight}" fill="#e89132"/>`;
+      markup += `<path d="M${priceColumnLeft} ${tableTop}V${tableBottom}" stroke="#e89132" stroke-width="1.2"/>`;
+      markup += textElement("વસ્તુ", (tableLeft + priceColumnLeft) / 2, tableTop + 28, 19, 700, "#ffffff");
+      markup += textElement("ભાવ", priceColumnLeft + (tableWidth - (priceColumnLeft - tableLeft)) / 2, tableTop + 28, 19, 700, "#ffffff");
+
+      let rowTop = tableTop + headerHeight;
+      items.forEach((item, index) => {
+        if (groupStarts.has(index)) {
+          markup += `<rect x="${tableLeft}" y="${rowTop}" width="${tableWidth}" height="${groupGap}" fill="#ffffff" stroke="#e89132" stroke-width=".8"/>`;
+          markup += `<path d="M${priceColumnLeft} ${rowTop}V${rowTop + groupGap}" stroke="#e89132" stroke-width=".8"/>`;
+          rowTop += groupGap;
+        }
+        const textY = rowTop + 29;
+        if (index % 2 === 1) {
+          markup += `<rect x="${tableLeft}" y="${rowTop}" width="${tableWidth}" height="${rowHeight}" fill="#fff8ef"/>`;
+        }
+        markup += `<rect x="${priceColumnLeft}" y="${rowTop}" width="${tableWidth - (priceColumnLeft - tableLeft)}" height="${rowHeight}" fill="#fff0d6" stroke="#d8a64d" stroke-width="1"/>`;
+        markup += textElement(item.name, (tableLeft + priceColumnLeft) / 2, textY, 26, 700, "#18365a");
+        markup += textElement(item.price, priceColumnLeft + (tableWidth - (priceColumnLeft - tableLeft)) / 2, textY, 26, 700, "#9a4810");
+        if (index < items.length - 1 && !groupStarts.has(index + 1)) {
+          markup += `<path d="M${tableLeft} ${rowTop + rowHeight}H${tableLeft + tableWidth}" stroke="#edcfac" stroke-width=".8"/>`;
+        }
+        rowTop += rowHeight;
+      });
+
+      const notesTop = tableBottom + 18;
+      markup += `<rect x="${tableLeft}" y="${notesTop}" width="${tableWidth}" height="112" fill="#ffffff" stroke="#e89132" stroke-width="1.2"/>`;
+      markup += textElement("ખાસ નોંધ", 384, notesTop + 18, 14, 700, "#a94e12");
+      markup += textElement("મિક્સ ચોપડીમાં કલર પેપર્સ, બિલ બુક,", 384, notesTop + 38, 15, 600, "#3a2a1e");
+      markup += textElement("પેમ્પલેટ ચાલશે નહિ.", 384, notesTop + 56, 15, 600, "#3a2a1e");
+      markup += `<path d="M${tableLeft} ${notesTop + 65}H${tableLeft + tableWidth}" stroke="#edcfac" stroke-width=".8"/>`;
+      markup += textElement("દર રવિવારે બપોર 2:00 વાગ્યા પછી બંધ રહેશે,", 384, notesTop + 84, 14, 600, "#3a2a1e");
+      markup += textElement("જેની ખાસ નોંધ લેવી.", 384, notesTop + 102, 14, 600, "#3a2a1e");
+
+      markup += textElement("Made by @gaurav jakasaniya", 384, 1125, 13, 600, "#d5d9e5");
+      poster.innerHTML = markup;
+    }
+
+    dateInput.addEventListener("input", updatePoster);
+    initialItems.forEach((product) => createPriceRow(product));
+
+    downloadButton.addEventListener("click", () => {
+      status.textContent = "";
+      downloadButton.disabled = true;
+      const svgMarkup = new XMLSerializer().serializeToString(poster);
+      const svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const objectUrl = URL.createObjectURL(svgBlob);
+      const image = new Image();
+
+      image.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 2304;
+          canvas.height = 3456;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Your browser could not create an image canvas.");
+          context.fillStyle = "#fffaf3";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(objectUrl);
+            downloadButton.disabled = false;
+            if (!blob) {
+              status.textContent = "Could not create the JPG. Please try again.";
+              return;
+            }
+            const downloadUrl = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = downloadUrl;
+            link.download = "jay-balaji-price-list.jpg";
+            link.click();
+            URL.revokeObjectURL(downloadUrl);
+            status.textContent = "JPG downloaded successfully.";
+          }, "image/jpeg", 0.98);
+        } catch (error) {
+          URL.revokeObjectURL(objectUrl);
+          downloadButton.disabled = false;
+          status.textContent = error instanceof Error ? error.message : "Could not create the JPG.";
+        }
+      };
+
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        downloadButton.disabled = false;
+        status.textContent = "Could not render the poster. Please try again.";
+      };
+      image.src = objectUrl;
+    });
+
+    updatePoster();
+  </script>
+</body>
+</html>
