@@ -222,6 +222,21 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
     .poster { width:min(100%,560px); border-radius:0; box-shadow:none; }
     @media (max-width:780px){ .app{padding:20px 18px} .topbar{display:flex;align-items:center} .poster{width:100%} }
     @media (max-width:420px){ .topbar{display:flex} h1{font-size:21px} }
+
+    @media (max-width:780px){ .workspace{grid-template-columns:minmax(0,1fr)} .preview-heading span:last-child{min-width:0} }
+
+    /* add product */
+    .price-row { grid-template-columns:minmax(0,1fr) 104px 40px; gap:8px; }
+    .product-name { overflow-wrap:anywhere; }
+    .remove-button { width:40px; height:40px; border:0; border-radius:12px; background:#fdecea; color:#b3261e; font-size:22px; line-height:1; cursor:pointer; }
+    .remove-button:hover { background:#f9d6d2; }
+    .add-form { display:grid; grid-template-columns:minmax(0,1fr) 104px; gap:10px; margin-top:16px; padding:14px; border:1.5px dashed #e89132; border-radius:16px; background:#fffaf3; }
+    .add-form h3 { grid-column:1/-1; margin:0; font-size:15px; font-weight:600; color:#17365d; }
+    .add-form input, .add-form select { font-size:16px; }
+    .add-form select { grid-column:1/-1; width:100%; min-width:0; padding:12px 14px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; color:#26352b; font-family:inherit; }
+    .add-button { grid-column:1/-1; min-height:48px; border:0; border-radius:14px; background:#17365d; color:#fff; font-size:17px; font-weight:500; cursor:pointer; }
+    .add-button:hover { background:#0f2746; }
+    .restore-button { display:block; margin:12px auto 0; padding:8px; border:0; background:none; color:#64748b; font-size:14px; text-decoration:underline; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -247,6 +262,18 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
           <span>Price</span>
         </div>
         <div id="item-list" class="item-list"></div>
+        <form id="add-form" class="add-form" autocomplete="off">
+          <h3>Add new product</h3>
+          <input id="new-name" type="text" placeholder="Product name" aria-label="New product name" required>
+          <input id="new-price" type="text" inputmode="decimal" placeholder="Price" aria-label="New product price" required>
+          <select id="new-group" aria-label="Section for new product">
+            <option value="0">Top section (carton)</option>
+            <option value="1">Middle section (paper)</option>
+            <option value="2" selected>Bottom section (plastic)</option>
+          </select>
+          <button class="add-button" type="submit">+ Add Product</button>
+        </form>
+        <button id="restore" class="restore-button" type="button">Restore original list</button>
         <button id="download" class="download-button" type="button">Download High-Res JPG</button>
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
@@ -294,6 +321,47 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
         .replaceAll("'", "&apos;");
     }
 
+    // Sections on the poster: first 3 products, next 6, then the rest. New products go last in their section.
+    const STORAGE_KEY = "jaybalaji-product-list";
+    const originalProducts = () => initialItems.map((item, index) => ({
+      ...item, group: index < 3 ? 0 : index < 9 ? 1 : 2
+    }));
+    let products = originalProducts();
+
+    function insertProduct(product) {
+      const next = products.findIndex((item) => item.group > product.group);
+      products.splice(next === -1 ? products.length : next, 0, product);
+    }
+
+    function saveProducts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      } catch (error) { /* storage unavailable: changes last until the page is closed */ }
+    }
+
+    function loadProducts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) {
+          products = saved.map((item) => ({
+            name: String(item.name), price: String(item.price), group: Number(item.group)
+          }));
+        }
+      } catch (error) { /* ignore unreadable saved data */ }
+    }
+
+    function replaceProducts(list) {
+      products = list;
+      saveProducts();
+      renderRows();
+    }
+
+    function renderRows() {
+      itemList.replaceChildren();
+      products.forEach((product) => createPriceRow(product));
+      updatePoster();
+    }
+
     function createPriceRow(product) {
       const row = document.createElement("div");
       row.className = "price-row";
@@ -306,7 +374,20 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
       price.value = product.price;
       price.setAttribute("aria-label", `Price for ${product.name}`);
       row.append(name, price);
-      row.addEventListener("input", updatePoster);
+      price.addEventListener("input", () => {
+        product.price = price.value;
+        saveProducts();
+        updatePoster();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove-button";
+      remove.textContent = "\u00d7";
+      remove.setAttribute("aria-label", `Remove ${product.name}`);
+      remove.addEventListener("click", () => {
+        replaceProducts(products.filter((item) => item !== product));
+      });
+      row.append(remove);
       itemList.append(row);
     }
 
@@ -347,11 +428,16 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
 
     function updatePoster() {
       const date = dateInput.value.trim();
-      const prices = [...itemList.querySelectorAll("input")];
-      const items = initialItems.map((product, index) => ({
+      const items = products.map((product) => ({
         name: product.name,
-        price: prices[index].value.trim()
+        price: product.price.trim(),
+        group: product.group
       }));
+      const groupStarts = new Set(items.flatMap((item, index) =>
+        index > 0 && item.group !== items[index - 1].group ? [index] : []));
+      // The poster height follows the number of rows (1152 for the original 14).
+      const posterHeight = 524 + 42 * items.length + 20 * groupStarts.size;
+      poster.setAttribute("viewBox", `0 0 768 ${posterHeight}`);
       let markup = `
         <defs>
           <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
@@ -364,7 +450,7 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
             <stop offset="1" stop-color="#f0b66f" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="768" height="1152" fill="url(#paper)"/>
+        <rect width="768" height="${posterHeight}" fill="url(#paper)"/>
         <ellipse cx="137" cy="361" rx="234" ry="290" fill="url(#wash)"/>
         <ellipse cx="659" cy="630" rx="207" ry="286" fill="url(#wash)" opacity=".55"/>
         ${decoration()}
@@ -388,7 +474,6 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
       const headerHeight = 40;
       const rowHeight = 42;
       const groupGap = 20;
-      const groupStarts = new Set([3, 9]);
       const tableWidth = 620;
       const tableLeft = 74;
       const priceColumnLeft = 500;
@@ -430,10 +515,32 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
 
       markup += textElement("Made By Gaurav Jakasaniya", 384, notesTop + 140, 16, 600, "#4b5f86");
       poster.innerHTML = markup;
+
+      // Shrink long names or prices so they stay inside their column.
+      poster.querySelectorAll('text[font-size="26"]').forEach((label) => {
+        const maxWidth = Number(label.getAttribute("x")) < priceColumnLeft ? 406 : 178;
+        const width = label.getComputedTextLength();
+        if (width > maxWidth) label.setAttribute("font-size", (26 * maxWidth / width).toFixed(1));
+      });
     }
 
     dateInput.addEventListener("input", updatePoster);
-    initialItems.forEach((product) => createPriceRow(product));
+
+    document.querySelector("#add-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameInput = document.querySelector("#new-name");
+      const priceInput = document.querySelector("#new-price");
+      const name = nameInput.value.trim();
+      const price = priceInput.value.trim();
+      if (!name) { nameInput.focus(); return; }
+      if (!price) { priceInput.focus(); return; }
+      insertProduct({ name, price, group: Number(document.querySelector("#new-group").value) });
+      saveProducts();
+      renderRows();
+      nameInput.value = "";
+      priceInput.value = "";
+      nameInput.focus();
+    });
 
     downloadButton.addEventListener("click", () => {
       status.textContent = "";
@@ -447,7 +554,7 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
         try {
           const canvas = document.createElement("canvas");
           canvas.width = 2304;
-          canvas.height = 3456;
+          canvas.height = poster.viewBox.baseVal.height * 3;
           const context = canvas.getContext("2d");
           if (!context) throw new Error("Your browser could not create an image canvas.");
           context.fillStyle = "#fffaf3";
@@ -483,7 +590,26 @@ document.addEventListener("DOMContentLoaded",()=>{document.getElementById("top-l
       image.src = objectUrl;
     });
 
-    updatePoster();
+    // Restore needs a second tap, because it replaces the whole list.
+    const restoreButton = document.querySelector("#restore");
+    let restoreTimer;
+    function resetRestoreButton() {
+      clearTimeout(restoreTimer);
+      restoreTimer = undefined;
+      restoreButton.textContent = "Restore original list";
+    }
+    restoreButton.addEventListener("click", () => {
+      if (restoreTimer) {
+        resetRestoreButton();
+        replaceProducts(originalProducts());
+        return;
+      }
+      restoreButton.textContent = "Tap again to restore";
+      restoreTimer = setTimeout(resetRestoreButton, 4000);
+    });
+
+    loadProducts();
+    renderRows();
   </script>
 </body>
 </html>
